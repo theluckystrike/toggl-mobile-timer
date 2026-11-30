@@ -1,5 +1,5 @@
-import { Notice, Platform, PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { Notice, Platform, PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { PRO_UI, isPro } from './pro';
 import { formatWait, logHeading } from './logic';
 import type TogglMobileTimerPlugin from './main';
@@ -87,6 +87,7 @@ export class TogglMobileTimerSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'toggl-mobile-timer', surface: 'settings', detail: PRO_UI.proSummary }); } },
 			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 			{
 				name: 'Toggl API token',
