@@ -101,21 +101,16 @@ Yes. It uses no Node module. On a phone the panel opens in a tab and no status b
 
 The timer runs on Toggl, so yes. The plugin sends no reminders, because Obsidian cannot show one while it is closed.
 
-### Which entries does the day total count?
+## NoteMods Pro
 
-Entries that start yesterday or today, up to 300, cut at midnight of your local time. A timer that started before yesterday shows after "Refresh timer". The plugin uses your default Toggl workspace.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### Do note logs change after I edit an entry in Toggl?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-No. Delete the line with its marker, refresh, then log again. The command does not create a daily note.
-
-### Does the token sync to my other devices?
-
-No. Select or enter a token on each device.
-
-## Limits
-
-The plugin does not run in the background and does not edit projects or clients.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
