@@ -56,7 +56,7 @@ const numOrNull = (v: unknown): number | null => (typeof v === 'number' && Numbe
 
 /** One entry from Toggl or from data.json, cut to the fields we use. Null for anything that is not an entry. */
 export function cleanEntry(v: unknown): TimeEntry | null {
-	if (!isObj(v) || typeof v.id !== 'number' || typeof v.start !== 'string' || !Number.isFinite(Date.parse(v.start))) return null;
+	if (!isObj(v) || typeof v.id !== 'number' || !Number.isFinite(v.id) || typeof v.start !== 'string' || !Number.isFinite(Date.parse(v.start))) return null;
 	return {
 		id: v.id,
 		workspace_id: numOrNull(v.workspace_id) ?? numOrNull(v.wid) ?? 0,
@@ -82,12 +82,12 @@ function cleanList<T>(raw: unknown, one: (v: unknown) => T | null, max: number):
 }
 
 function cleanProject(v: unknown): Project | null {
-	if (!isObj(v) || typeof v.id !== 'number' || typeof v.name !== 'string') return null;
+	if (!isObj(v) || typeof v.id !== 'number' || !Number.isFinite(v.id) || typeof v.name !== 'string') return null;
 	return { id: v.id, workspace_id: numOrNull(v.workspace_id) ?? numOrNull(v.wid) ?? 0, name: v.name, color: typeof v.color === 'string' ? v.color : '#888888', active: v.active !== false };
 }
 
 function cleanOp(v: unknown): QueueOp | null {
-	if (!isObj(v) || typeof v.atMs !== 'number') return null;
+	if (!isObj(v) || typeof v.atMs !== 'number' || !Number.isFinite(v.atMs)) return null;
 	if (v.kind === 'stop') return { kind: 'stop', atMs: v.atMs };
 	if (v.kind !== 'start') return null;
 	const tags = Array.isArray(v.tags) ? v.tags.filter((t): t is string => typeof t === 'string') : [];
@@ -96,7 +96,7 @@ function cleanOp(v: unknown): QueueOp | null {
 
 function cleanBudget(v: unknown): Budget {
 	if (!isObj(v)) return newBudget();
-	const sent = Array.isArray(v.sent) ? v.sent.filter((t): t is number => typeof t === 'number').slice(-200) : [];
+	const sent = Array.isArray(v.sent) ? v.sent.filter((t): t is number => typeof t === 'number' && Number.isFinite(t)).slice(-200) : [];
 	return { remaining: numOrNull(v.remaining), resetsAtMs: numOrNull(v.resetsAtMs), blockedUntilMs: numOrNull(v.blockedUntilMs) ?? 0, failures: numOrNull(v.failures) ?? 0, sent };
 }
 
@@ -113,7 +113,10 @@ export function normalizeState(raw: unknown): TimerState {
 	s.entriesAt = numOrNull(raw.entriesAt);
 	s.queue = cleanList(raw.queue, cleanOp, 40);
 	const b = isObj(raw.queueBase) ? raw.queueBase : null;
-	s.queueBase = b && typeof b.id === 'number' && typeof b.workspaceId === 'number' && typeof b.startMs === 'number' ? { id: b.id, workspaceId: b.workspaceId, startMs: b.startMs } : null;
+	s.queueBase =
+		b && typeof b.id === 'number' && Number.isFinite(b.id) && typeof b.workspaceId === 'number' && Number.isFinite(b.workspaceId) && typeof b.startMs === 'number' && Number.isFinite(b.startMs)
+			? { id: b.id, workspaceId: b.workspaceId, startMs: b.startMs }
+			: null;
 	s.plan = Array.isArray(raw.plan) ? (raw.plan.filter((p) => isObj(p) && (p.step === 'create' || p.step === 'stop')) as unknown as PlanStep[]).slice(0, 40) : [];
 	const bud = isObj(raw.budget) ? raw.budget : {};
 	s.budget = { user: cleanBudget(bud.user), org: cleanBudget(bud.org) };

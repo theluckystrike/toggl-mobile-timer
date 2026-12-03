@@ -51,9 +51,10 @@ export function formatHours(seconds: number): string {
 	return h > 0 ? `${h}h ${pad2(m)}m` : `${m}m`;
 }
 
-/** Decimal hours with 2 places, for reports: 5400 gives "1.50". */
+/** Decimal hours with 2 places, for reports: 5400 gives "1.50". Non-finite or negative input gives "0.00". */
 export function decimalHours(seconds: number): string {
-	return (Math.max(0, seconds) / 3600).toFixed(2);
+	const s = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+	return (s / 3600).toFixed(2);
 }
 
 // ---------------------------------------------------------------- time math
@@ -71,13 +72,14 @@ export function entrySeconds(e: TimeEntry, nowMs: number): number {
 		const stop = Date.parse(e.stop);
 		return Number.isFinite(stop) ? Math.max(0, (stop - start) / 1000) : 0;
 	}
-	return isRunning(e) ? Math.max(0, (nowMs - start) / 1000) : Math.max(0, e.duration);
+	if (isRunning(e)) return Number.isFinite(nowMs) ? Math.max(0, (nowMs - start) / 1000) : 0;
+	return Number.isFinite(e.duration) ? Math.max(0, e.duration) : 0;
 }
 
 /** Seconds of one entry that fall in [fromMs, toMs). A timer across midnight counts in both days. */
 export function clippedSeconds(e: TimeEntry, nowMs: number, fromMs: number, toMs: number): number {
 	const start = Date.parse(e.start);
-	if (!Number.isFinite(start)) return 0;
+	if (!Number.isFinite(start) || !Number.isFinite(fromMs) || !Number.isFinite(toMs) || toMs <= fromMs) return 0;
 	const end = start + entrySeconds(e, nowMs) * 1000;
 	return Math.max(0, Math.min(end, toMs) - Math.max(start, fromMs)) / 1000;
 }
@@ -270,7 +272,8 @@ export function canSend(b: Budget, nowMs: number, background: boolean, limit = F
 
 /** "in 4 min", "in 35 s", "in 1 h 5 min": a wait for a Notice. */
 export function formatWait(ms: number): string {
-	const s = Math.max(1, Math.ceil(ms / 1000));
+	const safe = Number.isFinite(ms) && ms > 0 ? ms : 0;
+	const s = Math.max(1, Math.ceil(safe / 1000));
 	if (s < 60) return `${s} s`;
 	const m = Math.ceil(s / 60);
 	return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
@@ -408,7 +411,7 @@ export function findProject(projects: readonly Project[], ref: string): Project 
 /** Project reference from note properties: "toggl-project" or "toggl_project". Not a string gives null. */
 export function noteProjectRef(frontmatter: Record<string, unknown> | null | undefined): string | null {
 	const raw = frontmatter?.['toggl-project'] ?? frontmatter?.['toggl_project'];
-	if (typeof raw === 'number') return String(raw);
+	if (typeof raw === 'number') return Number.isFinite(raw) ? String(raw) : null;
 	return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
 }
 
@@ -470,7 +473,7 @@ export function reportMarkdown(rows: readonly GroupRow[], by: GroupBy): string {
 	let total = 0;
 	for (const r of rows) {
 		total += r.seconds;
-		lines.push(`| ${r.key.replace(/\|/g, '\\|')} | ${decimalHours(r.seconds)} |`);
+		lines.push(`| ${r.key.replace(/[\r\n]+/g, ' ').replace(/\|/g, '\\|')} | ${decimalHours(r.seconds)} |`);
 	}
 	lines.push(`| **Total** | **${decimalHours(total)}** |`);
 	return lines.join('\n');
@@ -525,8 +528,9 @@ export function noteLogEdit(content: string, entries: readonly TimeEntry[], nowM
 	let fence: string | null = null;
 	let frontmatter = false;
 	for (const [index, raw] of lines.entries()) {
-		const line = raw.replace(/\r$/, '');
-		if (index === 0 && line === '---') frontmatter = true;
+		const withoutCr = raw.replace(/\r$/, '');
+		const line = index === 0 ? withoutCr.replace(/^\uFEFF/, '') : withoutCr;
+		if (index === 0 && /^---\s*$/.test(line)) frontmatter = true;
 		else if (frontmatter && /^(---|\.\.\.)\s*$/.test(line)) frontmatter = false;
 		else if (!frontmatter) {
 			const code = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);

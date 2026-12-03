@@ -15,15 +15,19 @@ export function renderReport(plugin: TogglMobileTimerPlugin, source: string, el:
 	el.addClass('tmt-report');
 	const child = new MarkdownRenderChild(el);
 	ctx.addChild(child);
+	let unloaded = false;
+	child.register(() => { unloaded = true; });
+	const isAlive = (): boolean => !unloaded;
 	const draw = (): void => {
+		if (!isAlive()) return;
 		el.empty();
-		drawBlock(plugin, source, el);
+		drawBlock(plugin, source, el, isAlive);
 	};
 	child.register(onProChange(draw));
 	draw();
 }
 
-function drawBlock(plugin: TogglMobileTimerPlugin, source: string, el: HTMLElement): void {
+function drawBlock(plugin: TogglMobileTimerPlugin, source: string, el: HTMLElement, isAlive: () => boolean): void {
 	const parsed = parseReportSpec(source);
 	if ('error' in parsed) {
 		el.createDiv({ cls: 'tmt-error', text: parsed.error });
@@ -35,16 +39,18 @@ function drawBlock(plugin: TogglMobileTimerPlugin, source: string, el: HTMLEleme
 	}
 	const body = el.createDiv({ text: 'Loading from Toggl...' });
 	void plugin.service.report(parsed.spec).then((r) => {
+		if (!isAlive()) return;
 		body.empty();
 		if ('error' in r) body.createDiv({ cls: 'tmt-error', text: r.error });
-		else drawReport(body, r, parsed.spec.title, () => void plugin.service.report(parsed.spec, true).then((n) => redraw(body, n, parsed.spec.title, plugin, parsed.spec)));
+		else drawReport(body, r, parsed.spec.title, () => void plugin.service.report(parsed.spec, true).then((n) => redraw(body, n, parsed.spec.title, plugin, parsed.spec, isAlive)));
 	});
 }
 
-function redraw(body: HTMLElement, r: Report | { error: string }, title: string, plugin: TogglMobileTimerPlugin, spec: { range: string; by: 'project' | 'day' | 'description' }): void {
+function redraw(body: HTMLElement, r: Report | { error: string }, title: string, plugin: TogglMobileTimerPlugin, spec: { range: string; by: 'project' | 'day' | 'description' }, isAlive: () => boolean): void {
+	if (!isAlive()) return;
 	body.empty();
 	if ('error' in r) body.createDiv({ cls: 'tmt-error', text: r.error });
-	else drawReport(body, r, title, () => void plugin.service.report(spec, true).then((n) => redraw(body, n, title, plugin, spec)));
+	else drawReport(body, r, title, () => void plugin.service.report(spec, true).then((n) => redraw(body, n, title, plugin, spec, isAlive)));
 }
 
 function drawReport(body: HTMLElement, r: Report, title: string, refresh: () => void): void {

@@ -42,6 +42,7 @@ export default class TogglMobileTimerPlugin extends Plugin {
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
 		setupHello(this, WHATS_NEW);
 		const session = await appSession(this.app, async () => (await this.loadData()) as SavedData | null);
+		if (this.unloaded) return;
 		this.session = session;
 		this.settings = session.data.settings;
 		this.service = this.makeService(session.data.state);
@@ -261,6 +262,7 @@ export default class TogglMobileTimerPlugin extends Plugin {
 			return;
 		}
 		void this.service.loadProjects().then((projects) => {
+			if (this.unloaded) return;
 			new EditModal(
 				this.app,
 				e,
@@ -273,6 +275,7 @@ export default class TogglMobileTimerPlugin extends Plugin {
 
 	async checkConnection(): Promise<void> {
 		const r = await this.service.deps.client.me();
+		if (this.unloaded) return;
 		new Notice(r.ok ? `Connected to Toggl as ${r.data.fullname}.` : r.message);
 		if (r.ok) {
 			this.service.state.workspaceId = r.data.default_workspace_id;
@@ -306,6 +309,7 @@ export default class TogglMobileTimerPlugin extends Plugin {
 	}
 
 	refreshChrome(): void {
+		if (this.unloaded) return;
 		const svc = this.service;
 		const run = svc.current();
 		const want = Platform.isDesktop && this.settings.showStatusBar;
@@ -326,7 +330,7 @@ export default class TogglMobileTimerPlugin extends Plugin {
 
 	/** Each second while the app is visible: clock and day total from the start time on Toggl. No request. */
 	tick(): void {
-		if (this.app.workspace.containerEl.doc.hidden) return;
+		if (this.unloaded || this.app.workspace.containerEl.doc.hidden) return;
 		const svc = this.service;
 		const run = svc.current();
 		if (this.statusEl) {
