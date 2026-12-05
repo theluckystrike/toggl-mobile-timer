@@ -1,9 +1,10 @@
 {
 	"id": "toggl-mobile-timer",
 	"name": "Mobile Timer for Toggl Track",
-	"version": "1.2.7",
+	"version": "1.2.11",
 	"changes": [
-		"The Pro notice for the offline queue of Mobile Timer for Toggl Track now has a Sponsor on GitHub button."
+		"The edit time entry dialog now accepts time inputs that include seconds and announces validation errors to screen readers.",
+		"The timer panel now exposes live status and timer roles for assistive technology."
 	],
 	"tip": "Add a toggl-project property to a note so Start timer for this note uses it.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Mobile Timer for Toggl Track is one of over 100 small plugins that I make. Thank you for using it to track your time.",

@@ -56,10 +56,14 @@ export class TimerView extends ItemView {
 		const svc = this.plugin.service;
 		const run = svc.current();
 		const status = svc.status();
-		const pill = el.createDiv({ cls: `tmt-pill tmt-${status}` });
-		pill.createSpan({ cls: 'tmt-dot' });
+		const pill = el.createDiv({ cls: `tmt-pill tmt-${status}`, attr: { role: 'status', 'aria-live': 'polite' } });
+		pill.createSpan({ cls: 'tmt-dot', attr: { 'aria-hidden': 'true' } });
 		pill.createSpan({ cls: 'tmt-pill-text', text: this.plugin.pillText() });
-		this.clockEl = el.createDiv({ cls: 'tmt-clock', text: run ? formatClock(entrySeconds(run, svc.deps.now())) : '0:00:00' });
+		this.clockEl = el.createDiv({
+			cls: 'tmt-clock',
+			text: run ? formatClock(entrySeconds(run, svc.deps.now())) : '0:00:00',
+			attr: { role: 'timer', 'aria-label': 'Running timer' },
+		});
 		this.todayEl = el.createDiv({ cls: 'tmt-today', text: `Today ${formatHours(svc.todaySeconds())}` });
 		this.buttons(el, run !== null);
 		this.meta(el);
@@ -113,7 +117,7 @@ export class TimerView extends ItemView {
 		const r = box.createDiv({ cls: 'tmt-row' });
 		const start = Date.parse(e.start);
 		r.createSpan({ cls: 'tmt-time', text: `${hhmm(start)}-${e.stop ? hhmm(Date.parse(e.stop)) : '...'}` });
-		const dot = r.createSpan({ cls: 'tmt-proj-dot' });
+		const dot = r.createSpan({ cls: 'tmt-proj-dot', attr: { 'aria-hidden': 'true' } });
 		if (e.project_color) dot.setCssProps({ '--tmt-color': e.project_color });
 		r.createSpan({ cls: 'tmt-desc', text: e.description || '(no description)' });
 		r.createSpan({ cls: 'tmt-dur', text: formatHours(entrySeconds(e, this.plugin.service.deps.now())) });

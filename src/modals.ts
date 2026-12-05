@@ -20,6 +20,7 @@ export class StartModal extends Modal {
 	private description: string;
 	private projectId: number | null;
 	private tagsText = '';
+	private focusTimer: number | null = null;
 
 	constructor(app: App, opts: StartModalOptions) {
 		super(app);
@@ -37,7 +38,10 @@ export class StartModal extends Modal {
 				// An input method (Chinese, Japanese, Korean) uses Enter to confirm a word. That Enter must not start the timer.
 				if (e.key === 'Enter' && !e.isComposing) this.submit();
 			});
-			window.setTimeout(() => t.inputEl.focus(), 50);
+			this.focusTimer = window.setTimeout(() => {
+				this.focusTimer = null;
+				t.inputEl.focus();
+			}, 50);
 		});
 		if (isPro()) this.proRows();
 		else this.freeRow();
@@ -72,6 +76,10 @@ export class StartModal extends Modal {
 	}
 
 	onClose(): void {
+		if (this.focusTimer !== null) {
+			window.clearTimeout(this.focusTimer);
+			this.focusTimer = null;
+		}
 		this.contentEl.empty();
 	}
 }
@@ -86,15 +94,16 @@ export interface EditResult {
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 const timeText = (ms: number): string => `${pad2(new Date(ms).getHours())}:${pad2(new Date(ms).getMinutes())}`;
 
-/** Local time "HH:mm" on the day of dayMs, as ms. Null for a bad time. */
+/** Local time "HH:mm" or "HH:mm:ss" on the day of dayMs, as ms. Null for a bad time. */
 export function timeOnDay(dayMs: number, text: string): number | null {
-	const m = /^(\d{1,2}):(\d{2})$/.exec(text.trim());
+	const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text.trim());
 	if (!m) return null;
 	const h = Number(m[1]);
 	const min = Number(m[2]);
-	if (h > 23 || min > 59) return null;
+	const sec = m[3] !== undefined ? Number(m[3]) : 0;
+	if (h > 23 || min > 59 || sec > 59) return null;
 	const d = new Date(dayMs);
-	d.setHours(h, min, 0, 0);
+	d.setHours(h, min, sec, 0);
 	return d.getTime();
 }
 
@@ -140,7 +149,7 @@ export class EditModal extends Modal {
 			t.inputEl.type = 'time';
 			t.setValue(this.stopText).onChange((v) => (this.stopText = v));
 		});
-		const err = this.contentEl.createDiv({ cls: 'tmt-error' });
+		const err = this.contentEl.createDiv({ cls: 'tmt-error', attr: { role: 'alert', 'aria-live': 'polite' } });
 		new Setting(this.contentEl)
 			.addButton((b) => b.setButtonText('Save').setCta().onClick(() => this.save(err)))
 			.addButton((b) =>
