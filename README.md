@@ -103,12 +103,12 @@ The timer runs on Toggl, so yes. The plugin sends no reminders, because Obsidian
 
 ## NoteMods Pro
 
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. Sponsor [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=toggl-mobile-timer) for lifetime access or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=toggl-mobile-timer) on GitHub Sponsors.
+One sponsorship activates Pro in this plugin and across every NoteMods plugin. Pick [$29 once for lifetime Pro](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690565&frequency=one-time) (next tier $49, then $79) or [$9/mo monthly](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring) with cancel anytime flexibility on GitHub Sponsors.
 
 | Plan | Price | Included |
 | --- | --- | --- |
 | Free | $0 | Core features with no account required |
-| NoteMods Pro | $29 once or $9 a month | All Pro features in this plugin and every NoteMods plugin |
+| NoteMods Pro | $29 once (lifetime) or $9/mo monthly (cancel anytime) | All Pro features in this plugin and every NoteMods plugin |
 
 Explore the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [NoteMods tools](https://notemods.com/tools/), or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
@@ -154,13 +154,14 @@ Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Ch
 
 ## Free and Pro comparison
 
-| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| Feature | Free | NoteMods Pro ($29 once lifetime or $9/mo monthly, cancel anytime) |
 | --- | --- | --- |
 | Core plugin workflow | Included | Included |
 | Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
 | Activation method | None needed | Instant GitHub sign-in with no license keys |
 | Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
 
-- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690565&frequency=one-time)
+- [Try monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)

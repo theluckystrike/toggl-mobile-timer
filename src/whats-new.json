@@ -1,10 +1,9 @@
 {
 	"id": "toggl-mobile-timer",
 	"name": "Mobile Timer for Toggl Track",
-	"version": "1.2.12",
+	"version": "1.2.13",
 	"changes": [
-		"The desktop status bar timer item now supports keyboard activation with Enter or Space.",
-		"The edit time entry dialog now saves on Enter, guards against invalid timestamps, and exposes descriptive edit labels and list semantics in the timer panel."
+		"The Pro card in Settings now shows both direct GitHub Sponsors options side by side ($29 one-time lifetime and $9/mo monthly, cancel anytime) with accessible labels."
 	],
 	"tip": "Add a toggl-project property to a note so Start timer for this note uses it.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Mobile Timer for Toggl Track is one of over 100 small plugins that I make. Thank you for using it to track your time.",

@@ -3,10 +3,14 @@ import { Setting } from 'obsidian';
 import { App } from 'obsidian-test-mocks/obsidian';
 import {
 	PRO_BRAT_CTA_TEXT,
+	PRO_MONTHLY_CHECKOUT_URL,
 	PRO_SPONSOR_CHECKOUT_URL,
 	PRO_VALUE_ACTIVATION_NOTE,
 	PRO_VALUE_CTA_TEXT,
 	PRO_VALUE_HEADLINE,
+	PRO_VALUE_MONTHLY_CTA_ARIA_LABEL,
+	PRO_VALUE_MONTHLY_CTA_TEXT,
+	PRO_VALUE_PRIMARY_CTA_ARIA_LABEL,
 	PRO_VALUE_PRIMARY_CTA_TEXT,
 } from '../src/license/github-obsidian';
 import TogglMobileTimerPlugin from '../src/main';
@@ -38,7 +42,16 @@ describe('ProValueCard in settings', () => {
 		expect(PRO_VALUE_HEADLINE).toBe('One $29 payment unlocks lifetime Pro across 278+ NoteMods plugins');
 		const primaryCta = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-primary');
 		expect(primaryCta?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
+		expect(primaryCta?.getAttribute('href')).toContain('tier_id=690565');
+		expect(primaryCta?.getAttribute('href')).toContain('frequency=one-time');
 		expect(primaryCta?.textContent).toBe(PRO_VALUE_PRIMARY_CTA_TEXT);
+		expect(primaryCta?.getAttribute('aria-label')).toBe(PRO_VALUE_PRIMARY_CTA_ARIA_LABEL);
+		const monthlyCta = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-monthly');
+		expect(monthlyCta?.getAttribute('href')).toBe(PRO_MONTHLY_CHECKOUT_URL);
+		expect(monthlyCta?.getAttribute('href')).toContain('tier_id=690564');
+		expect(monthlyCta?.getAttribute('href')).toContain('frequency=recurring');
+		expect(monthlyCta?.textContent).toBe(PRO_VALUE_MONTHLY_CTA_TEXT);
+		expect(monthlyCta?.getAttribute('aria-label')).toBe(PRO_VALUE_MONTHLY_CTA_ARIA_LABEL);
 		const link = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta');
 		expect(link?.getAttribute('href')).toBe('https://notemods.com/pro/go?p=toggl-mobile-timer&s=settings');
 		expect(link?.textContent).toBe(PRO_VALUE_CTA_TEXT);
