@@ -86,6 +86,8 @@ export default class TogglMobileTimerPlugin extends Plugin {
 		this.service.dispose();
 		if (this.saveTimer !== null) window.clearTimeout(this.saveTimer);
 		this.saveTimer = null;
+		this.statusEl = null;
+		this.ribbonEl = null;
 		void this.saveNow();
 		resetPro();
 	}
@@ -316,7 +318,15 @@ export default class TogglMobileTimerPlugin extends Plugin {
 		if (want && !this.statusEl) {
 			this.statusEl = this.addStatusBarItem();
 			this.statusEl.addClass('tmt-status');
+			this.statusEl.setAttribute('role', 'button');
+			this.statusEl.setAttribute('tabindex', '0');
 			this.statusEl.addEventListener('click', () => void this.openPanel());
+			this.statusEl.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					void this.openPanel();
+				}
+			});
 		}
 		if (!want && this.statusEl) {
 			this.statusEl.remove();

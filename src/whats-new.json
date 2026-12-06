@@ -1,10 +1,10 @@
 {
 	"id": "toggl-mobile-timer",
 	"name": "Mobile Timer for Toggl Track",
-	"version": "1.2.11",
+	"version": "1.2.12",
 	"changes": [
-		"The edit time entry dialog now accepts time inputs that include seconds and announces validation errors to screen readers.",
-		"The timer panel now exposes live status and timer roles for assistive technology."
+		"The desktop status bar timer item now supports keyboard activation with Enter or Space.",
+		"The edit time entry dialog now saves on Enter, guards against invalid timestamps, and exposes descriptive edit labels and list semantics in the timer panel."
 	],
 	"tip": "Add a toggl-project property to a note so Start timer for this note uses it.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Mobile Timer for Toggl Track is one of over 100 small plugins that I make. Thank you for using it to track your time.",

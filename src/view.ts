@@ -42,6 +42,13 @@ export class TimerView extends ItemView {
 		return Promise.resolve();
 	}
 
+	onClose(): Promise<void> {
+		this.clockEl = null;
+		this.todayEl = null;
+		this.contentEl.empty();
+		return Promise.resolve();
+	}
+
 	/** Called each second by the plugin while the app is visible: updates the clock and the day total with no request. */
 	tick(): void {
 		const svc = this.plugin.service;
@@ -104,7 +111,7 @@ export class TimerView extends ItemView {
 
 	private list(el: HTMLElement): void {
 		const rows = this.plugin.service.todayEntries().filter((e) => e.stop !== null || e.id < 0);
-		const box = el.createDiv({ cls: 'tmt-list' });
+		const box = el.createDiv({ cls: 'tmt-list', attr: rows.length > 0 ? { role: 'list', 'aria-label': 'Finished entries today' } : {} });
 		if (rows.length === 0) {
 			box.createDiv({ cls: 'tmt-empty', text: 'No finished entries today.' });
 			return;
@@ -114,15 +121,19 @@ export class TimerView extends ItemView {
 	}
 
 	private row(box: HTMLElement, e: TimeEntry): void {
-		const r = box.createDiv({ cls: 'tmt-row' });
+		const r = box.createDiv({ cls: 'tmt-row', attr: { role: 'listitem' } });
 		const start = Date.parse(e.start);
-		r.createSpan({ cls: 'tmt-time', text: `${hhmm(start)}-${e.stop ? hhmm(Date.parse(e.stop)) : '...'}` });
+		const stop = e.stop ? Date.parse(e.stop) : Number.NaN;
+		const startLabel = Number.isFinite(start) ? hhmm(start) : '--:--';
+		const stopLabel = e.stop ? (Number.isFinite(stop) ? hhmm(stop) : '--:--') : '...';
+		r.createSpan({ cls: 'tmt-time', text: `${startLabel}-${stopLabel}` });
 		const dot = r.createSpan({ cls: 'tmt-proj-dot', attr: { 'aria-hidden': 'true' } });
 		if (e.project_color) dot.setCssProps({ '--tmt-color': e.project_color });
-		r.createSpan({ cls: 'tmt-desc', text: e.description || '(no description)' });
+		const desc = e.description || '(no description)';
+		r.createSpan({ cls: 'tmt-desc', text: desc });
 		r.createSpan({ cls: 'tmt-dur', text: formatHours(entrySeconds(e, this.plugin.service.deps.now())) });
 		if (isPro() && e.id > 0) {
-			const b = r.createEl('button', { cls: 'clickable-icon tmt-edit', attr: { 'aria-label': 'Edit entry' } });
+			const b = r.createEl('button', { cls: 'clickable-icon tmt-edit', attr: { 'aria-label': `Edit entry ${desc}` } });
 			setIcon(b, 'pencil');
 			b.addEventListener('click', () => this.plugin.editEntry(e));
 		}

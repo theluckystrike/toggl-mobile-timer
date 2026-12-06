@@ -96,6 +96,7 @@ const timeText = (ms: number): string => `${pad2(new Date(ms).getHours())}:${pad
 
 /** Local time "HH:mm" or "HH:mm:ss" on the day of dayMs, as ms. Null for a bad time. */
 export function timeOnDay(dayMs: number, text: string): number | null {
+	if (!Number.isFinite(dayMs)) return null;
 	const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text.trim());
 	if (!m) return null;
 	const h = Number(m[1]);
@@ -127,14 +128,23 @@ export class EditModal extends Modal {
 		this.onDelete = onDelete;
 		this.description = entry.description ?? '';
 		this.projectId = entry.project_id;
-		this.startText = timeText(Date.parse(entry.start));
-		this.stopText = entry.stop ? timeText(Date.parse(entry.stop)) : '';
+		const parsedStart = Date.parse(entry.start);
+		const parsedStop = entry.stop ? Date.parse(entry.stop) : Number.NaN;
+		this.startText = Number.isFinite(parsedStart) ? timeText(parsedStart) : '';
+		this.stopText = Number.isFinite(parsedStop) ? timeText(parsedStop) : '';
 	}
 
 	onOpen(): void {
 		this.setTitle('Edit time entry');
 		this.contentEl.addClass('tmt-modal');
-		new Setting(this.contentEl).setName('Description').addText((t) => t.setValue(this.description).onChange((v) => (this.description = v)));
+		const err = this.contentEl.createDiv({ cls: 'tmt-error', attr: { role: 'alert', 'aria-live': 'polite' } });
+		const onEnter = (e: KeyboardEvent) => {
+			if (e.key === 'Enter' && !e.isComposing) this.save(err);
+		};
+		new Setting(this.contentEl).setName('Description').addText((t) => {
+			t.setValue(this.description).onChange((v) => (this.description = v));
+			t.inputEl.addEventListener('keydown', onEnter);
+		});
 		new Setting(this.contentEl).setName('Project').addDropdown((d) => {
 			d.addOption('', 'No project');
 			for (const p of this.projects) if (p.active || p.id === this.projectId) d.addOption(String(p.id), p.name);
@@ -144,12 +154,14 @@ export class EditModal extends Modal {
 		new Setting(this.contentEl).setName('Start').addText((t) => {
 			t.inputEl.type = 'time';
 			t.setValue(this.startText).onChange((v) => (this.startText = v));
+			t.inputEl.addEventListener('keydown', onEnter);
 		});
 		new Setting(this.contentEl).setName('Stop').addText((t) => {
 			t.inputEl.type = 'time';
 			t.setValue(this.stopText).onChange((v) => (this.stopText = v));
+			t.inputEl.addEventListener('keydown', onEnter);
 		});
-		const err = this.contentEl.createDiv({ cls: 'tmt-error', attr: { role: 'alert', 'aria-live': 'polite' } });
+		this.contentEl.appendChild(err);
 		new Setting(this.contentEl)
 			.addButton((b) => b.setButtonText('Save').setCta().onClick(() => this.save(err)))
 			.addButton((b) =>
