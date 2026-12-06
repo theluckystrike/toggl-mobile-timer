@@ -3,7 +3,7 @@ import type { SponsorsManager } from './license/index';
 import { createGitHubSponsors } from './license/github-obsidian';
 import { TogglClient, obsidianHttp } from './client';
 import { appSession, type TimerSession } from './lifecycle';
-import { entrySeconds, findProject, formatClock, formatHours, formatWait, noteLogEdit, noteDescription, noteProjectRef } from './logic';
+import { entrySeconds, findProject, formatClock, formatHours, formatWait, noteLogEdit, noteDescription, noteProjectRef, todaySummaryMarkdown } from './logic';
 import { EditModal, StartModal } from './modals';
 import { SPONSORS, bindPro, isPro, resetPro, proNotice } from './pro';
 import { renderReport } from './report';
@@ -158,6 +158,7 @@ export default class TogglMobileTimerPlugin extends Plugin {
 		this.addCommand({ id: 'refresh', name: 'Refresh timer', callback: () => void this.service.refresh({ force: true }) });
 		this.addCommand({ id: 'open-panel', name: 'Open timer panel', callback: () => void this.openPanel() });
 		this.addCommand({ id: 'log-today', name: 'Log today to this note', editorCallback: (editor) => this.logToday(editor) });
+		this.addCommand({ id: 'copy-today-summary', name: 'Copy today summary', callback: () => void this.copyTodaySummary() });
 		this.addCommand({ id: 'send-queue', name: 'Send queued changes', callback: () => this.sendQueue() });
 	}
 
@@ -206,6 +207,22 @@ export default class TogglMobileTimerPlugin extends Plugin {
 		}
 		editor.replaceRange(edit.text, editor.offsetToPos(edit.offset));
 		new Notice(`Added ${edit.count} finished ${edit.count === 1 ? 'entry' : 'entries'} to this note.`);
+	}
+
+	/** Copies a Markdown summary of today's cached entries by project. Sends no request. */
+	async copyTodaySummary(): Promise<void> {
+		const svc = this.service;
+		const summary = todaySummaryMarkdown(svc.todayEntries(), svc.deps.now(), svc.deps.tzOffsetMin());
+		if (summary.totalSeconds === 0) {
+			new Notice('No tracked time today in the cache. Refresh the timer if entries are missing.');
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(summary.markdown);
+			new Notice(`Copied today's summary (${formatHours(summary.totalSeconds)}).`);
+		} catch {
+			new Notice('Could not copy today summary. Try the command again.');
+		}
 	}
 
 	toggle(): void {

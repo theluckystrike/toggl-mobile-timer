@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Editor } from 'obsidian';
-import { logHeading, noteLogEdit, type TimeEntry } from '../src/logic';
+import { logHeading, noteLogEdit, todaySummaryMarkdown, type TimeEntry } from '../src/logic';
 import TogglMobileTimerPlugin from '../src/main';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
 
@@ -111,5 +111,46 @@ describe('note log', () => {
 		expect(text).toContain('Write README');
 		expect(editor.replaceRange).toHaveBeenCalledTimes(1);
 		expect(request).not.toHaveBeenCalled();
+	});
+});
+
+describe('today summary', () => {
+	it('returns an empty summary when there are no tracked entries today', () => {
+		expect(todaySummaryMarkdown([], NOW, 0)).toEqual({ markdown: '', totalSeconds: 0, projectCount: 0 });
+		const yesterday = entry({ start: '2026-10-11T08:00:00Z', stop: '2026-10-11T09:00:00Z', duration: 3600 });
+		expect(todaySummaryMarkdown([yesterday], NOW, 0)).toEqual({ markdown: '', totalSeconds: 0, projectCount: 0 });
+	});
+
+	it('groups today entries by project and includes the running timer', () => {
+		const finished = entry({ id: 1, project_name: 'Docs', start: '2026-10-12T08:30:00Z', stop: '2026-10-12T09:30:00Z', duration: 3600 });
+		const running = entry({ id: 2, description: 'Ship release', project_name: 'Code', start: '2026-10-12T13:30:00Z', stop: null, duration: -1 });
+		const res = todaySummaryMarkdown([finished, running], NOW, 0);
+		expect(res.totalSeconds).toBe(5400);
+		expect(res.projectCount).toBe(2);
+		expect(res.markdown).toContain('**2026-10-12 (1h 30m)**');
+		expect(res.markdown).toContain('Running: Ship release (Code) [0:30:00]');
+		expect(res.markdown).toContain('- Docs: 1h 00m (1.00 h)');
+		expect(res.markdown).toContain('- Code: 30m (0.50 h)');
+	});
+
+	it('copies the summary to clipboard without making network requests and handles empty or rejected clipboard', async () => {
+		const plugin = Object.create(TogglMobileTimerPlugin.prototype) as TogglMobileTimerPlugin;
+		const request = vi.fn();
+		const write = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: write } });
+
+		plugin.service = { todayEntries: () => [], deps: { now: () => NOW, tzOffsetMin: () => 0, client: { call: request } } } as never;
+		await plugin.copyTodaySummary();
+		expect(write).not.toHaveBeenCalled();
+
+		plugin.service = { todayEntries: () => [entry()], deps: { now: () => NOW, tzOffsetMin: () => 0, client: { call: request } } } as never;
+		await plugin.copyTodaySummary();
+		expect(write).toHaveBeenCalledOnce();
+		expect(write.mock.calls[0]?.[0]).toContain('**2026-10-12 (45m)**');
+		expect(write.mock.calls[0]?.[0]).toContain('- Docs: 45m (0.75 h)');
+		expect(request).not.toHaveBeenCalled();
+
+		Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
+		await expect(plugin.copyTodaySummary()).resolves.toBeUndefined();
 	});
 });

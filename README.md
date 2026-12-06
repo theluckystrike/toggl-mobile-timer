@@ -28,6 +28,10 @@ This free command uses cached entries without a request. Refresh if entries are 
 
 <img src="https://raw.githubusercontent.com/theluckystrike/toggl-mobile-timer/HEAD/docs/note-log.png" alt="Finished Toggl entries under Time tracking in a daily note, with the next section below" width="720">
 
+### Copy today's summary
+
+Run "Copy today summary" to place a Markdown summary of today's tracked time on your clipboard. It groups cached entries by project with hours and decimal totals, and lists your running timer if one is active. The command reads the local cache and uses zero Toggl API requests.
+
 ### The status bar on desktop
 
 On desktop the status bar shows the timer and today's total. Select it to open the panel.

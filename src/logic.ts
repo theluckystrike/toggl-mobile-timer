@@ -559,6 +559,33 @@ export function noteLogEdit(content: string, entries: readonly TimeEntry[], nowM
 	return { offset, text: gap + head + rows.join(eol) + eol + eol, count: rows.length };
 }
 
+export interface TodaySummaryResult {
+	markdown: string;
+	totalSeconds: number;
+	projectCount: number;
+}
+
+/** Formats today's cached time entries as a compact Markdown summary grouped by project. */
+export function todaySummaryMarkdown(entries: readonly TimeEntry[], nowMs: number, tzOffsetMin: number): TodaySummaryResult {
+	const day = dayBounds(nowMs, tzOffsetMin);
+	const date = dayText(day.fromMs, tzOffsetMin);
+	const rows = groupSeconds(entries, 'project', nowMs, day, tzOffsetMin);
+	const total = rows.reduce((sum, r) => sum + r.seconds, 0);
+	if (total <= 0) return { markdown: '', totalSeconds: 0, projectCount: 0 };
+	const lines = [`**${date} (${formatHours(total)})**`];
+	const running = entries.find((e) => isRunning(e));
+	if (running) {
+		const elapsed = formatClock(entrySeconds(running, nowMs));
+		const desc = logText(running.description || '(no description)');
+		const proj = running.project_name ? ` (${logText(running.project_name)})` : '';
+		lines.push(`Running: ${desc}${proj} [${elapsed}]`);
+	}
+	for (const r of rows) {
+		lines.push(`- ${logText(r.key)}: ${formatHours(r.seconds)} (${decimalHours(r.seconds)} h)`);
+	}
+	return { markdown: lines.join('\n'), totalSeconds: total, projectCount: rows.length };
+}
+
 // ---------------------------------------------------------------- golden vectors
 
 /** One entry point for packages/spec/vectors/toggl-mobile-timer.json: fn names a function above, args are its arguments. */

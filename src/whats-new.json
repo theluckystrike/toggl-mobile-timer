@@ -1,9 +1,9 @@
 {
 	"id": "toggl-mobile-timer",
 	"name": "Mobile Timer for Toggl Track",
-	"version": "1.2.13",
+	"version": "1.3.0",
 	"changes": [
-		"The Pro card in Settings now shows both direct GitHub Sponsors options side by side ($29 one-time lifetime and $9/mo monthly, cancel anytime) with accessible labels."
+		"Added \"Copy today summary\" to copy a Markdown breakdown of today's tracked time by project from your local cache without using an API request."
 	],
 	"tip": "Add a toggl-project property to a note so Start timer for this note uses it.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Mobile Timer for Toggl Track is one of over 100 small plugins that I make. Thank you for using it to track your time.",
