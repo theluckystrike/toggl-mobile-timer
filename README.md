@@ -146,11 +146,11 @@ MIT
 
 Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Toggl Mobile Timer.
-2. Open the Toggl Mobile Timer settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Open Settings, go to Mobile Timer for Toggl Track, save your Toggl Track API token in Obsidian secret storage, and select Check connection.
+2. Open any note and run "Start timer for this note" from the command palette or tap the ribbon button to start tracking with the note title.
+3. Run "Stop timer" when you finish, then run "Log today to this note" in your daily note to append completed entries under your Time tracking heading.
 
 ## Free and Pro comparison
 
@@ -165,3 +165,7 @@ Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Ch
 - [Try monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team wants a workflow built for your vault, check [custom Obsidian plugin development](https://notemods.com/custom/) with a $199 tweak, a $999 sprint, or a $9,999 same-day dedicated build. For ready-made plugins, [NoteMods Pro](https://notemods.com/pro/) unlocks every Pro feature for $9/mo monthly or $29 lifetime.
